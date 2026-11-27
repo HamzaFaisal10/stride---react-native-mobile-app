@@ -1,0 +1,17 @@
+{
+  "name": "stride",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "db:push": "pnpm --filter web db:push",
+    "db:seed": "pnpm --filter web db:seed",
+    "typecheck": "pnpm -r typecheck",
+    "build:vercel": "pnpm --filter mobile export:web && node scripts/copy-mobile-web.mjs && pnpm --filter web db:setup && pnpm --filter web build",
+    "setup:local": "pnpm --filter web db:push && pnpm --filter web db:seed"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

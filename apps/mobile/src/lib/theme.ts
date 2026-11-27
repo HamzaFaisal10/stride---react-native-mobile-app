@@ -1,0 +1,40 @@
+export const C = {
+  ember: "#FF5A1F",
+  emberDark: "#C2410C",
+  emberSoft: "#FFE4D6",
+  emberText: "#9A3412",
+  ink: "#15171C",
+  ink2: "#1D2026",
+  ink3: "#22262E",
+  ink4: "#2E333C",
+  ink5: "#3A3F49",
+  white: "#FFFFFF",
+  cloud: "#F2F4F7",
+  line: "#E3E6EB",
+  muted: "#5B6270",
+  mutedDark: "#A3A9B5",
+  mutedLight: "#C9CDD4",
+  placeholder: "#7C838F",
+  teal: "#14B8A6",
+  tealDark: "#0F766E",
+  tealSoft: "#CCFBF1",
+  tealText: "#115E59",
+  sky: "#38BDF8",
+  skySoft: "#E0F2FE",
+  skyText: "#075985",
+  red: "#EF4444",
+  redDark: "#B91C1C",
+  redSoft: "#FEE2E2",
+  redText: "#991B1B",
+};
+
+export const F = {
+  display: "Archivo_800ExtraBold",
+  regular: "Manrope_400Regular",
+  medium: "Manrope_500Medium",
+  semibold: "Manrope_600SemiBold",
+  bold: "Manrope_700Bold",
+  extrabold: "Manrope_800ExtraBold",
+};
+
+export const R = { card: 20, button: 16, input: 14 };
