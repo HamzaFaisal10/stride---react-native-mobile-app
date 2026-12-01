@@ -1,6 +1,7 @@
 import { del, list } from "@vercel/blob";
 import { db } from "@/db";
 import { seedDatabase } from "@/db/seed";
+import { blobConfigured } from "@/server/media";
 
 export const maxDuration = 60;
 
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   await seedDatabase(db);
   // Remove yesterday's uploads so the free storage never fills up.
   let removed = 0;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (blobConfigured()) {
     let cursor: string | undefined;
     do {
       const page = await list({ prefix: "uploads/", cursor, limit: 1000 });

@@ -14,6 +14,7 @@ let onUnauthorized: (() => void) | null = null;
 
 export async function loadToken() { token = await getItem(TOKEN_KEY); return token; }
 export async function saveToken(t: string | null) { token = t; if (t) await setItem(TOKEN_KEY, t); else await removeItem(TOKEN_KEY); }
+export function authHeader(): Record<string, string> { return token ? { Authorization: `Bearer ${token}` } : {}; }
 export function setUnauthorizedHandler(fn: () => void) { onUnauthorized = fn; }
 
 export function localDate(d = new Date()) {

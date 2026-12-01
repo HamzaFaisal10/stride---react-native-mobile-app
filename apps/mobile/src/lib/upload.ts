@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { put } from "@vercel/blob/client";
-import { api } from "./api";
+import { uploadPresigned } from "@vercel/blob/client";
+import { api, API_URL, authHeader } from "./api";
 
 export type Picked = { uri: string; kind: "video" | "image"; mime: string; ext: string; durationSec: number | null };
 
@@ -27,8 +27,18 @@ export async function pickMedia(kind: "video" | "image"): Promise<Picked | null>
 
 /** Uploads straight to Vercel Blob using a short-lived token from the API. */
 export async function uploadMedia(p: Picked): Promise<string> {
-  const { token, pathname } = await api<{ token: string; pathname: string }>("/api/upload-token", { body: { kind: p.kind, ext: p.ext } });
+  const me = await api<{ user: { id: string } }>("/api/me");
+  const pathname = `uploads/${me.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${p.ext}`;
   const file = await (await fetch(p.uri)).blob();
-  const res = await put(pathname, file, { access: "private", token, contentType: p.mime, multipart: file.size > 8 * 1024 * 1024 });
-  return res.url;
+  try {
+    const res = await uploadPresigned(pathname, file, {
+      access: "private", contentType: p.mime,
+      handleUploadUrl: `${API_URL || (typeof location !== "undefined" ? location.origin : "")}/api/upload`,
+      headers: authHeader(),
+    });
+    return res.url;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    throw new Error(msg.includes("not set up") ? "Uploads are not set up yet." : "Upload failed. Check your connection and try again.");
+  }
 }

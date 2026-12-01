@@ -17,7 +17,7 @@ async function readToken() {
 export async function signMedia(url: string | null | undefined): Promise<string | null> {
   if (!url) return null;
   if (url.startsWith("/") || !url.includes("blob.vercel-storage.com")) return url;
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  if (!blobConfigured()) return null;
   try {
     const pathname = decodeURIComponent(new URL(url).pathname.replace(/^\//, ""));
     const { presignedUrl } = await presignUrl(await readToken(), { operation: "get", pathname, access: "private" });
@@ -30,4 +30,9 @@ export async function signMedia(url: string | null | undefined): Promise<string 
 
 export async function signAll<T extends Record<string, unknown>>(rows: T[], key: keyof T): Promise<T[]> {
   return Promise.all(rows.map(async (r) => ({ ...r, [key]: await signMedia(r[key] as string | null) })));
+}
+
+/** Works with either a read-write token or the store ID + OIDC that a newly connected store provides. */
+export function blobConfigured() {
+  return !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 }
