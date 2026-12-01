@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { Platform, Switch } from "react-native";
+import { api } from "@/lib/api";
+import { syncReminders } from "@/lib/notifications";
 import { Modal, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { Avatar, Button, Card, Chip, Screen, TopBar, Txt, initials } from "@/components/ui";
@@ -9,12 +12,25 @@ import { C, F } from "@/lib/theme";
 const PLAN: Record<string, string> = { free: "Free plan", pro: "Pro plan", coaching: "Coaching plan" };
 
 export default function Profile() {
-  const { me, signOut, deleteAccount } = useAuth();
+  const { me, signOut, deleteAccount, refresh } = useAuth();
+  const [notif, setNotif] = useState(me?.profile?.notifications ?? { workouts: true, checkins: true, messages: true });
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   if (!me) return null;
   const p = me.profile;
+  const toggle = async (k: keyof typeof notif) => {
+    const next = { ...notif, [k]: !notif[k] };
+    setNotif(next);
+    await api("/api/profile", { method: "PATCH", body: { notifications: next } }).catch(() => {});
+    syncReminders({ workouts: next.workouts, checkins: next.checkins, time: p?.reminderTime ?? "07:00", checkinDay: p?.checkinDay ?? 6 }).catch(() => {});
+    refresh();
+  };
+  const NOTIF: [keyof typeof notif, string, string][] = [
+    ["workouts", "Workout reminders", `Training days at ${p?.reminderTime ?? "07:00"}`],
+    ["checkins", "Check-in reminder", "Sundays at 6:00 PM"],
+    ["messages", "Coach messages", "When your coach replies"],
+  ];
   const rows: [string, string][] = [
     ["Daily calories", p?.calories ? `${p.calories} kcal` : "—"],
     ["Protein / carbs / fat", p ? `${p.proteinG} / ${p.carbsG} / ${p.fatG} g` : "—"],
@@ -33,6 +49,20 @@ export default function Profile() {
           <Chip text={PLAN[me.user.plan] ?? "Free plan"} kind="orange" />
         </View>
       </View>
+      <Card onPress={() => router.push("/plans")} dark style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 16 }}>
+        <Icon name="card" color={C.ember} />
+        <View style={{ flex: 1 }}><Txt style={{ color: C.white, fontFamily: F.extrabold }}>{"Plan & billing"}</Txt><Txt style={{ color: C.mutedLight, fontSize: 13 }}>{PLAN[me.user.plan] ?? "Free plan"} · change any time</Txt></View>
+        <Icon name="right" size={18} color={C.white} />
+      </Card>
+      <Card style={{ paddingVertical: 8 }}>
+        <Txt style={{ fontFamily: F.extrabold, marginBottom: 4 }}>Notifications</Txt>
+        {NOTIF.map(([k, t, d]) => (
+          <View key={k} style={{ flexDirection: "row", alignItems: "center", minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, gap: 12 }}>
+            <View style={{ flex: 1 }}><Txt style={{ fontFamily: F.bold }}>{t}</Txt><Txt style={{ color: C.muted, fontSize: 13 }}>{d}</Txt></View>
+            <Switch value={notif[k]} onValueChange={() => toggle(k)} accessibilityLabel={t} trackColor={{ true: C.ember, false: "#C3C8D0" }} thumbColor={C.white} {...(Platform.OS === "web" ? { activeThumbColor: C.white } : {})} />
+          </View>
+        ))}
+      </Card>
       <Card style={{ paddingVertical: 4 }}>
         {rows.map(([k, v], i) => (
           <View key={k} style={{ flexDirection: "row", alignItems: "center", minHeight: 52, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>

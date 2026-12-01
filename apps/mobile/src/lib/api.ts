@@ -45,3 +45,8 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   if (!res.ok) throw new ApiError(res.status, data?.error ?? data?.message ?? "Something went wrong. Please try again.");
   return data as T;
 }
+
+/** Media from the API server may be stored as a relative path. */
+export function mediaUrl(u: string) {
+  return u.startsWith("/") ? API_URL + u : u;
+}

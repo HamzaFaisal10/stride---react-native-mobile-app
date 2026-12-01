@@ -11,7 +11,7 @@ import { C, F } from "@/lib/theme";
 export type SessionDetail = {
   id: string; date: string; dateLabel: string; weekNo: number; dayNo: number; title: string; focus: string; status: string; minutes: number; setCount: number; canMove: boolean;
   log: { durationMin: number; volumeKg: number; setsCount: number } | null;
-  exercises: { id: string; exerciseId: string; slug: string; name: string; muscleGroup: string; equipment: string; timed: boolean; sets: number; reps: number; weightKg: number | null; suggestedKg: number | null; restSec: number; notes: string | null }[];
+  exercises: { id: string; exerciseId: string; slug: string; name: string; muscleGroup: string; equipment: string; timed: boolean; sets: number; reps: number; weightKg: number | null; suggestedKg: number | null; restSec: number; notes: string | null; videoUrl: string | null }[];
 };
 
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -67,7 +67,7 @@ export default function Session() {
         ))}
       </Screen>
       {!done ? (
-        <View style={{ position: "absolute", left: 20, right: 20, bottom: 24, maxWidth: 520, alignSelf: "center", width: "90%" }}>
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, backgroundColor: C.cloud }}>
           <Button title="Start workout" icon="play" onPress={() => router.push(`/workout/${data.id}`)} />
         </View>
       ) : null}

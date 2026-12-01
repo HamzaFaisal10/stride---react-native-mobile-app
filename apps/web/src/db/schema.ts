@@ -281,3 +281,9 @@ export const plans = pgTable("plans", {
   features: jsonb("features").$type<string[]>().notNull(),
   sort: integer("sort").notNull(),
 });
+
+/** Small key/value table, used to know which version of the sample data is loaded. */
+export const appMeta = pgTable("app_meta", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});

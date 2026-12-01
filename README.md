@@ -2,7 +2,9 @@
 
 Stride is an online coaching product: a coach sells programmes, clients follow them in a React Native mobile app, and the coach manages everyone from a web dashboard.
 
-**Client app:** onboarding quiz that picks a programme, Today screen with week strip and streak, programme calendar with drag-to-reschedule, a full-screen workout player (set logging, rest timer, haptics, exercise swaps), automatic personal-record detection, progress charts (volume, body weight, PRs, monthly calendar) and a 71-exercise library.
+**Client app (React Native / Expo):** onboarding quiz that picks a programme, Today screen with week strip and streak, programme calendar with reschedule, a full-screen workout player (set logging, rest timer, haptics, movement demos, exercise swaps), automatic personal-record detection, progress charts, nutrition targets and meal log, chat with the coach, weekly check-ins with photos, video form checks, plans and local reminders.
+
+**Coach dashboard (Next.js, `/coach`):** overview with clients who need attention, client list and detail pages, check-in inbox with reply templates, form-check review with timestamp notes, messages, a drag-and-drop programme builder and plan pricing.
 
 ## Stack
 
@@ -11,7 +13,8 @@ Stride is an online coaching product: a coach sells programmes, clients follow t
 | Mobile | Expo SDK 58, Expo Router, TypeScript, react-native-svg — builds for iOS, Android and web |
 | Web + API | Next.js 16 (App Router) route handlers on Vercel |
 | Database | Postgres (Neon) with Drizzle ORM |
-| Auth | Better Auth — email + password, bearer tokens for the app |
+| Auth | Better Auth — email + password, bearer tokens for the app, cookies for the dashboard |
+| Media | Vercel Blob, direct uploads with short-lived tokens |
 | Shared | `packages/shared`: types, exercise library, programme templates, rule engine, progression logic |
 
 ```
@@ -45,7 +48,7 @@ Sample accounts after seeding:
 
 One Vercel project with **Root Directory = `apps/web`**. `apps/web/vercel.json` builds the Expo web app, copies it to `/app`, creates the tables, seeds an empty database and builds Next.js.
 
-Environment variables: `DATABASE_URL` (added by the Neon integration), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `CRON_SECRET`. A daily cron (`/api/cron/reset`) restores the sample data.
+Environment variables: `DATABASE_URL` (added by the Neon integration), `BLOB_READ_WRITE_TOKEN` (added by the Blob store), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `CRON_SECRET`. A daily cron (`/api/cron/reset`) restores the sample data and clears uploads. Bump `SEED_VERSION` in `apps/web/src/db/seed.ts` to reload sample data on the next deploy.
 
 ## How the programme engine works
 

@@ -7,6 +7,9 @@ import { assignProgramme, createProgrammeFromTemplate } from "@/server/programme
 
 type DB = typeof Db;
 
+/** Bump when the sample data changes so the next deploy reloads it. */
+export const SEED_VERSION = "2";
+
 export const SEED_ACCOUNTS = {
   client: { email: "sara.malik@mail.com", password: "StrideClient24" },
   coach: { email: "ryan@strideperformance.co", password: "StrideCoach24" },
@@ -49,6 +52,15 @@ const CLIENTS: { name: string; email: string; slug: string; weekOffset: number; 
   { name: "James Wright", email: "j.wright@mail.com", slug: "fat-loss-engine", weekOffset: 0, adherence: 0.6, weight: 102, trend: -0.4, goal: "fat_loss", plan: "coaching", factor: 1.05 },
 ];
 
+const DEMO: Record<string, string> = Object.fromEntries([
+  ...["back-squat", "front-squat", "goblet-squat", "bodyweight-squat", "split-squat", "walking-lunge", "reverse-lunge"].map((x) => [x, "squat"]),
+  ...["romanian-deadlift", "db-romanian-deadlift", "deadlift", "good-morning", "kb-swing", "single-leg-rdl"].map((x) => [x, "hinge"]),
+  ...["overhead-press", "seated-db-press", "arnold-press", "landmine-press"].map((x) => [x, "press"]),
+  ...["barbell-row", "db-row", "chest-supported-row", "seated-cable-row"].map((x) => [x, "row"]),
+  ...["db-curl", "hammer-curl", "barbell-curl"].map((x) => [x, "curl"]),
+]);
+const demo = (slug: string) => (DEMO[slug] ? `/media/demo-${DEMO[slug]}.mp4` : null);
+
 const COACH_NOTES = [
   "Great week. Keep the same weights next week and focus on clean reps.",
   "Nice work hitting all sessions. Sleep looks low, try to get to bed 30 minutes earlier.",
@@ -69,7 +81,7 @@ export async function seedDatabase(db: DB, today = toISODate(new Date())) {
   // ---- exercises ----
   const exRows = await db.insert(s.exercises).values(EXERCISES.map((e) => ({
     slug: e.slug, name: e.name, muscleGroup: e.muscleGroup, equipment: e.equipment, level: e.level, works: e.works,
-    steps: e.steps, alternatives: e.alternatives, timed: !!e.timed,
+    steps: e.steps, alternatives: e.alternatives, timed: !!e.timed, videoUrl: demo(e.slug),
   }))).returning({ id: s.exercises.id, slug: s.exercises.slug, name: s.exercises.name });
   const exId = Object.fromEntries(exRows.map((e) => [e.slug, e.id]));
 
@@ -195,11 +207,11 @@ export async function seedDatabase(db: DB, today = toISODate(new Date())) {
     const at = (daysAgo: number, hh: number, mm: number) => new Date(Date.parse(addDays(today, -daysAgo) + `T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00Z`));
     if (ci === 0) {
       const [fc] = await db.insert(s.formChecks).values({
-        clientId: uid, exerciseId: exId["overhead-press"], question: "My left shoulder feels tight near the top. Am I pressing in the right path?", status: "in_review", createdAt: at(0, 3, 58),
+        clientId: uid, exerciseId: exId["overhead-press"], videoUrl: demo("overhead-press"), question: "My left shoulder feels tight near the top. Am I pressing in the right path?", status: "in_review", createdAt: at(0, 3, 58),
       }).returning();
       await db.insert(s.formChecks).values([
-        { clientId: uid, exerciseId: exId["back-squat"], question: "Am I hitting depth on these?", status: "feedback_ready", coachFeedback: "Depth is great. Keep your chest up out of the hole and push your knees out.", createdAt: at(7, 6, 10), reviewedAt: at(7, 15, 0) },
-        { clientId: uid, exerciseId: exId["romanian-deadlift"], question: "Does my back look flat?", status: "feedback_ready", coachFeedback: "Hinge looks good. The bar drifted forward a little, keep it touching your legs.", createdAt: at(14, 6, 30), reviewedAt: at(14, 18, 0) },
+        { clientId: uid, exerciseId: exId["back-squat"], videoUrl: demo("back-squat"), question: "Am I hitting depth on these?", status: "feedback_ready", coachFeedback: "Depth is great. Keep your chest up out of the hole and push your knees out.", createdAt: at(7, 6, 10), reviewedAt: at(7, 15, 0) },
+        { clientId: uid, exerciseId: exId["romanian-deadlift"], videoUrl: demo("romanian-deadlift"), question: "Does my back look flat?", status: "feedback_ready", coachFeedback: "Hinge looks good. The bar drifted forward a little, keep it touching your legs.", createdAt: at(14, 6, 30), reviewedAt: at(14, 18, 0) },
       ]);
       await db.insert(s.messages).values([
         { threadId: thread.id, senderId: coachId, text: "Welcome to Stride, Sara! Your programme is live. Message me any time.", createdAt: at(16, 9, 0), readAt: at(16, 9, 30) },
@@ -215,7 +227,7 @@ export async function seedDatabase(db: DB, today = toISODate(new Date())) {
         { threadId: thread.id, senderId: uid, text: ["Tough but good!", "Missed one, work was crazy.", "Feeling stronger already.", "Legs are sore but happy."][ci % 4], createdAt: at(1 + (ci % 2), 18, 5), readAt: ci % 3 === 0 ? null : at(1, 19, 0) },
       ]);
       if (ci === 4 || ci === 2) {
-        await db.insert(s.formChecks).values({ clientId: uid, exerciseId: exId[ci === 4 ? "back-squat" : "hip-thrust"], question: ci === 4 ? "Knee feels off at the bottom, is my form ok?" : "Am I using my glutes or my back?", status: "submitted", createdAt: at(1, 17, 30) });
+        await db.insert(s.formChecks).values({ clientId: uid, exerciseId: exId[ci === 4 ? "back-squat" : "hip-thrust"], videoUrl: ci === 4 ? demo("back-squat") : "/media/demo-hinge.mp4", question: ci === 4 ? "Knee feels off at the bottom, is my form ok?" : "Am I using my glutes or my back?", status: "submitted", createdAt: at(1, 17, 30) });
       }
     }
 
@@ -237,5 +249,6 @@ export async function seedDatabase(db: DB, today = toISODate(new Date())) {
       await db.insert(s.mealLogs).values(rows);
     }
   }
+  await db.insert(s.appMeta).values({ key: "seed_version", value: SEED_VERSION }).onConflictDoUpdate({ target: s.appMeta.key, set: { value: SEED_VERSION } });
   return { coachId };
 }

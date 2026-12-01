@@ -39,6 +39,10 @@ function Nav() {
         <Stack.Screen name="library" />
         <Stack.Screen name="exercise/[id]" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="add-food" options={{ animation: "slide_from_bottom" }} />
+        <Stack.Screen name="check-in" />
+        <Stack.Screen name="form-checks" />
+        <Stack.Screen name="plans" />
       </Stack.Protected>
       <Stack.Screen name="index" />
     </Stack>

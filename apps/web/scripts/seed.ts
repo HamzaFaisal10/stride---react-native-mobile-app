@@ -1,16 +1,17 @@
 import { sql } from "drizzle-orm";
 import { db } from "../src/db";
-import { seedDatabase } from "../src/db/seed";
+import { SEED_VERSION, seedDatabase } from "../src/db/seed";
 
 async function main() {
   if (!process.env.DATABASE_URL) {
     console.log("DATABASE_URL not set, skipping seed");
     return;
   }
-  if (process.argv.includes("--if-empty")) {
-    const r = await db.execute(sql`select count(*)::int as n from exercises`);
-    if ((r.rows[0] as { n: number }).n > 0) {
-      console.log("Database already has data, skipping seed");
+  if (process.argv.includes("--if-outdated")) {
+    const r = await db.execute(sql`select value from app_meta where key = 'seed_version'`);
+    const current = (r.rows[0] as { value?: string } | undefined)?.value;
+    if (current === SEED_VERSION) {
+      console.log(`Sample data is up to date (version ${current}), skipping seed`);
       process.exit(0);
     }
   }

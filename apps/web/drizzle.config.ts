@@ -4,7 +4,7 @@ import { defineConfig } from "drizzle-kit";
 const TABLES = [
   "user", "session", "account", "verification", "profiles", "exercises", "programmes", "programme_weeks", "programme_days",
   "day_exercises", "assignments", "scheduled_sessions", "workout_logs", "set_logs", "personal_records", "body_metrics",
-  "progress_photos", "foods", "meal_logs", "checkins", "threads", "form_checks", "messages", "plans",
+  "progress_photos", "foods", "meal_logs", "checkins", "threads", "form_checks", "messages", "plans", "app_meta",
 ];
 
 export default defineConfig({

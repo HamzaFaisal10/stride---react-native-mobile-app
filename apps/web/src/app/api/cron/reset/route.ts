@@ -1,3 +1,4 @@
+import { del, list } from "@vercel/blob";
 import { db } from "@/db";
 import { seedDatabase } from "@/db/seed";
 
@@ -10,5 +11,15 @@ export async function GET(req: Request) {
   }
   const t = Date.now();
   await seedDatabase(db);
-  return Response.json({ ok: true, ms: Date.now() - t });
+  // Remove yesterday's uploads so the free storage never fills up.
+  let removed = 0;
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: "uploads/", cursor, limit: 1000 });
+      if (page.blobs.length) { await del(page.blobs.map((b) => b.url)); removed += page.blobs.length; }
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+  }
+  return Response.json({ ok: true, ms: Date.now() - t, removedUploads: removed });
 }

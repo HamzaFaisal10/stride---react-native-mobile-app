@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { Button, Display, ErrorState, Loading, Ring, Txt } from "@/components/ui";
 import { Icon } from "@/components/Icon";
+import { Demo } from "@/components/Demo";
 import { api } from "@/lib/api";
 import { clock, kg, repsLabel } from "@/lib/format";
 import { success, tick } from "@/lib/haptics";
@@ -13,7 +14,7 @@ import { C, F } from "@/lib/theme";
 import type { SessionDetail } from "../session/[id]";
 
 type SetEntry = { kg: number | null; reps: number; done: boolean };
-type Item = { exerciseId: string; slug: string; name: string; timed: boolean; restSec: number; targetReps: number; sets: SetEntry[] };
+type Item = { exerciseId: string; slug: string; name: string; videoUrl: string | null; timed: boolean; restSec: number; targetReps: number; sets: SetEntry[] };
 type ExerciseInfo = { steps: string[]; works: string; alternatives: { id: string; slug: string; name: string; tag: string }[] };
 
 const stepFor = (w: number | null) => (w != null && w < 20 ? 1 : 2.5);
@@ -39,7 +40,7 @@ export default function Workout() {
       if (s.status === "done") { router.replace(`/session/${id}`); return; }
       setSession(s);
       setItems(s.exercises.map((e) => ({
-        exerciseId: e.exerciseId, slug: e.slug, name: e.name, timed: e.timed, restSec: e.restSec, targetReps: e.reps,
+        exerciseId: e.exerciseId, slug: e.slug, name: e.name, videoUrl: e.videoUrl, timed: e.timed, restSec: e.restSec, targetReps: e.reps,
         sets: Array.from({ length: e.sets }, () => ({ kg: e.suggestedKg ?? e.weightKg, reps: e.reps, done: false })),
       })));
     }).catch((e) => setErr(e.message));
@@ -162,7 +163,15 @@ export default function Workout() {
           <Txt style={{ color: C.mutedLight, fontFamily: F.extrabold, fontVariant: ["tabular-nums"] }}>{clock(elapsed)}</Txt>
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityLabel={`How to do ${cur.name}`} onPress={() => { setSheet("howto"); loadInfo(cur.slug); }}
+        {cur.videoUrl ? (
+          <View>
+            <Demo key={cur.videoUrl} url={cur.videoUrl} height={180} />
+            <Pressable accessibilityRole="button" accessibilityLabel={`How to do ${cur.name}`} onPress={() => { setSheet("howto"); loadInfo(cur.slug); }}
+              style={{ position: "absolute", right: 12, bottom: 12, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.ember, paddingHorizontal: 14, height: 40, borderRadius: 20 }}>
+              <Icon name="info" size={16} color={C.ink} /><Txt style={{ fontFamily: F.extrabold, color: C.ink, fontSize: 13 }}>How to</Txt>
+            </Pressable>
+          </View>
+        ) : <Pressable accessibilityRole="button" accessibilityLabel={`How to do ${cur.name}`} onPress={() => { setSheet("howto"); loadInfo(cur.slug); }}
           style={{ height: 180, borderRadius: 20, backgroundColor: C.ink3, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
           <Svg width="100%" height={180} viewBox="0 0 350 180" style={{ position: "absolute" }}>
             <Path d="M120 150h110M140 150V96h70v54M175 96V58" stroke={C.ink5} strokeWidth={6} strokeLinecap="round" fill="none" />
@@ -173,7 +182,7 @@ export default function Workout() {
             <Icon name="info" size={18} color={C.ink} />
             <Txt style={{ fontFamily: F.extrabold, color: C.ink }}>How to do it</Txt>
           </View>
-        </Pressable>
+        </Pressable>}
 
         <View>
           <Txt style={{ color: C.ember, fontFamily: F.extrabold, fontSize: 12, letterSpacing: 1.4 }}>EXERCISE {idx + 1} OF {items.length}{cur.restSec ? ` · REST ${cur.restSec} S` : ""}</Txt>
@@ -259,7 +268,7 @@ export default function Workout() {
             <Txt style={{ color: C.muted }}>Use an alternative for today. Your programme stays the same.</Txt>
             {!info ? <ActivityIndicator color={C.ember} /> : info.alternatives.length === 0 ? <Txt style={{ color: C.muted }}>No alternatives for this exercise.</Txt> :
               info.alternatives.map((a) => (
-                <Pressable key={a.id} accessibilityRole="button" onPress={() => { setItems((all) => all.map((it, i) => (i === idx ? { ...it, exerciseId: a.id, slug: a.slug, name: a.name } : it))); setSheet(null); }}
+                <Pressable key={a.id} accessibilityRole="button" onPress={() => { setItems((all) => all.map((it, i) => (i === idx ? { ...it, exerciseId: a.id, slug: a.slug, name: a.name, videoUrl: null } : it))); setSheet(null); }}
                   style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, backgroundColor: C.cloud }}>
                   <Icon name="swap" color={C.emberDark} />
                   <Txt style={{ flex: 1, fontFamily: F.extrabold }}>{a.name}</Txt>

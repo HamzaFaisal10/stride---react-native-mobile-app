@@ -94,25 +94,25 @@ export default function TodayScreen() {
       )}
 
       {data.coachNote ? (
-        <View style={{ flexDirection: "row", gap: 12, backgroundColor: C.white, borderRadius: 20, padding: 14, paddingHorizontal: 16, alignItems: "flex-start" }}>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/coach")} style={{ flexDirection: "row", gap: 12, backgroundColor: C.white, borderRadius: 20, padding: 14, paddingHorizontal: 16, alignItems: "flex-start" }}>
           <Avatar initials={initials(data.coachNote.coachName)} size={38} />
           <View style={{ flex: 1, gap: 3 }}>
             <Txt style={{ fontSize: 13, fontFamily: F.extrabold }}>Coach {data.coachNote.coachName.split(" ")[0]} <Txt style={{ color: C.muted, fontFamily: F.semibold, fontSize: 13 }}>· {timeAgo(data.coachNote.at)}</Txt></Txt>
             <Txt style={{ fontSize: 14, lineHeight: 20, color: "#2B3038" }} numberOfLines={3}>{data.coachNote.text}</Txt>
           </View>
-        </View>
+        </Pressable>
       ) : null}
 
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={{ flex: 1, backgroundColor: C.white, borderRadius: 18, padding: 14, gap: 4 }}>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/nutrition")} style={{ flex: 1, backgroundColor: C.white, borderRadius: 18, padding: 14, gap: 4 }}>
           <Txt style={{ fontSize: 12, color: C.muted, fontFamily: F.bold }}>Calories left</Txt>
           <Display style={{ fontSize: 22 }}>{num(left)}</Display>
-        </View>
-        <View style={{ flex: 1, backgroundColor: C.white, borderRadius: 18, padding: 14, gap: 6 }}>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/nutrition")} style={{ flex: 1, backgroundColor: C.white, borderRadius: 18, padding: 14, gap: 6 }}>
           <Txt style={{ fontSize: 12, color: C.muted, fontFamily: F.bold }}>Protein</Txt>
           <Txt style={{ fontFamily: F.extrabold }}>{data.nutrition.protein} / {data.nutrition.proteinTarget} g</Txt>
           <Bar value={data.nutrition.protein / data.nutrition.proteinTarget} color={C.teal} height={6} />
-        </View>
+        </Pressable>
       </View>
     </ScrollView>
   );

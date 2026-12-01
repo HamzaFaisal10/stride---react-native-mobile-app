@@ -5,4 +5,4 @@ if (!process.env.DATABASE_URL) {
   process.exit(0);
 }
 execSync("npx drizzle-kit push --force", { stdio: "inherit" });
-execSync("npx tsx scripts/seed.ts --if-empty", { stdio: "inherit" });
+execSync("npx tsx scripts/seed.ts --if-outdated", { stdio: "inherit" });

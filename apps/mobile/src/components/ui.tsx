@@ -50,10 +50,10 @@ export function Button({ title, onPress, kind = "primary", icon, loading, disabl
   }[kind];
   return (
     <Pressable accessibilityRole="button" disabled={disabled || loading} onPress={onPress}
-      style={({ pressed }) => [s.btn, { backgroundColor: k.bg, borderColor: k.border, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 }, style]}>
+      style={({ pressed }) => [s.btn, disabled ? { backgroundColor: kind === "ghostDark" ? C.ink3 : "#E3E6EB", borderColor: kind === "ghostDark" ? C.ink3 : "#E3E6EB" } : { backgroundColor: k.bg, borderColor: k.border, opacity: pressed ? 0.85 : 1 }, style]}>
       {loading ? <ActivityIndicator color={k.fg} /> : <>
-        {icon ? <Icon name={icon} size={20} color={k.fg} /> : null}
-        <Text style={[s.btnText, { color: k.fg }]}>{title}</Text>
+        {icon ? <Icon name={icon} size={20} color={disabled ? C.placeholder : k.fg} /> : null}
+        <Text style={[s.btnText, { color: disabled ? (kind === "ghostDark" ? C.placeholder : C.muted) : k.fg }]}>{title}</Text>
       </>}
     </Pressable>
   );

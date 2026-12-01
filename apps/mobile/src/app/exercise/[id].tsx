@@ -4,10 +4,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { Card, Chip, Display, ErrorState, Loading, Txt } from "@/components/ui";
 import { Icon } from "@/components/Icon";
+import { Demo } from "@/components/Demo";
 import { useApi } from "@/lib/useApi";
 import { C, F } from "@/lib/theme";
 
-type Ex = { name: string; muscleGroup: string; equipment: string; level: string; works: string; steps: string[]; alternatives: { id: string; slug: string; name: string; tag: string }[] };
+type Ex = { videoUrl: string | null; name: string; muscleGroup: string; equipment: string; level: string; works: string; steps: string[]; alternatives: { id: string; slug: string; name: string; tag: string }[] };
 
 export default function ExerciseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,7 +20,8 @@ export default function ExerciseDetail() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.cloud }} contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}>
       <View style={{ height: 240 + insets.top, backgroundColor: C.ink, alignItems: "center", justifyContent: "center", paddingTop: insets.top }}>
-        <Svg width="100%" height={240} viewBox="0 0 390 240" style={{ position: "absolute", bottom: 0 }}>
+        {data.videoUrl ? <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 240 }}><Demo url={data.videoUrl} height={240} radius={0} /></View> : null}
+        <Svg width="100%" height={240} viewBox="0 0 390 240" style={{ position: "absolute", bottom: 0, opacity: data.videoUrl ? 0 : 1 }}>
           <Path d="M140 200h110M160 200V130h70v70M195 130V78" stroke={C.ink5} strokeWidth={7} strokeLinecap="round" fill="none" />
           <Path d="M120 78h150" stroke="#4A505B" strokeWidth={9} strokeLinecap="round" />
           <Circle cx={195} cy={58} r={14} fill={C.ink5} />
