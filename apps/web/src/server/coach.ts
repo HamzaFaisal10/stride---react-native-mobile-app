@@ -5,6 +5,7 @@ import * as s from "@/db/schema";
 import { HttpError } from "./http";
 import { assignProgramme } from "./programme";
 import { sendMessage, threadMessages } from "./client2";
+import { signMedia } from "./media";
 
 type ClientRow = typeof s.user.$inferSelect;
 
@@ -136,8 +137,8 @@ export async function checkinInbox(coachId: string) {
   if (!ids.length) return { pending: [], replied: [] };
   const rows = await db.select({ id: s.checkins.id, clientId: s.checkins.clientId, name: s.user.name, weekNo: s.checkins.weekNo, weightKg: s.checkins.weightKg, energy: s.checkins.energy, sleep: s.checkins.sleep, soreness: s.checkins.soreness, notes: s.checkins.notes, photos: s.checkins.photos, coachReply: s.checkins.coachReply, submittedAt: s.checkins.submittedAt })
     .from(s.checkins).innerJoin(s.user, eq(s.user.id, s.checkins.clientId)).where(and(inArray(s.checkins.clientId, ids), isNotNull(s.checkins.submittedAt))).orderBy(desc(s.checkins.submittedAt)).limit(40);
-  const map = (r: (typeof rows)[number]) => ({ ...r, submittedAt: r.submittedAt!.toISOString() });
-  return { pending: rows.filter((r) => !r.coachReply).map(map), replied: rows.filter((r) => r.coachReply).slice(0, 12).map(map) };
+  const map = async (r: (typeof rows)[number]) => ({ ...r, photos: (await Promise.all((r.photos ?? []).map(signMedia))).filter(Boolean) as string[], submittedAt: r.submittedAt!.toISOString() });
+  return { pending: await Promise.all(rows.filter((r) => !r.coachReply).map(map)), replied: await Promise.all(rows.filter((r) => r.coachReply).slice(0, 12).map(map)) };
 }
 
 export async function replyCheckin(coachId: string, id: string, reply: string) {
@@ -159,8 +160,8 @@ export async function formCheckQueue(coachId: string) {
   const rows = await db.select({ id: s.formChecks.id, clientId: s.formChecks.clientId, name: s.user.name, exercise: s.exercises.name, videoUrl: s.formChecks.videoUrl, question: s.formChecks.question, status: s.formChecks.status, coachFeedback: s.formChecks.coachFeedback, notes: s.formChecks.notes, createdAt: s.formChecks.createdAt })
     .from(s.formChecks).innerJoin(s.user, eq(s.user.id, s.formChecks.clientId)).innerJoin(s.exercises, eq(s.exercises.id, s.formChecks.exerciseId))
     .where(inArray(s.formChecks.clientId, ids)).orderBy(desc(s.formChecks.createdAt)).limit(40);
-  const map = (r: (typeof rows)[number]) => ({ ...r, createdAt: r.createdAt.toISOString() });
-  return { queue: rows.filter((r) => r.status !== "feedback_ready").map(map), done: rows.filter((r) => r.status === "feedback_ready").slice(0, 10).map(map) };
+  const map = async (r: (typeof rows)[number]) => ({ ...r, videoUrl: await signMedia(r.videoUrl), createdAt: r.createdAt.toISOString() });
+  return { queue: await Promise.all(rows.filter((r) => r.status !== "feedback_ready").map(map)), done: await Promise.all(rows.filter((r) => r.status === "feedback_ready").slice(0, 10).map(map)) };
 }
 
 export async function reviewFormCheck(coachId: string, id: string, b: { action: "open" | "feedback"; feedback?: string; notes?: { at: string; text: string }[] }) {

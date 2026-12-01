@@ -4,6 +4,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { HttpError } from "./http";
 import { activeAssignment } from "./client";
+import { signMedia } from "./media";
 
 const MEALS = ["breakfast", "lunch", "snack", "dinner"] as const;
 type Meal = (typeof MEALS)[number];
@@ -74,9 +75,12 @@ export async function threadMessages(threadId: string, viewerId: string) {
   const fcs = fcIds.length ? await db.select({ id: s.formChecks.id, status: s.formChecks.status, videoUrl: s.formChecks.videoUrl, name: s.exercises.name })
     .from(s.formChecks).innerJoin(s.exercises, eq(s.exercises.id, s.formChecks.exerciseId)).where(inArray(s.formChecks.id, fcIds)) : [];
   await db.update(s.messages).set({ readAt: new Date() }).where(and(eq(s.messages.threadId, threadId), ne(s.messages.senderId, viewerId), isNull(s.messages.readAt)));
-  return msgs.map((m) => ({
-    id: m.id, mine: m.senderId === viewerId, text: m.text, mediaUrl: m.mediaUrl, mediaType: m.mediaType, createdAt: m.createdAt.toISOString(),
-    formCheck: m.formCheckId ? fcs.find((f) => f.id === m.formCheckId) ?? null : null,
+  return Promise.all(msgs.map(async (m) => {
+    const fc = m.formCheckId ? fcs.find((f) => f.id === m.formCheckId) ?? null : null;
+    return {
+      id: m.id, mine: m.senderId === viewerId, text: m.text, mediaUrl: await signMedia(m.mediaUrl), mediaType: m.mediaType, createdAt: m.createdAt.toISOString(),
+      formCheck: fc ? { ...fc, videoUrl: await signMedia(fc.videoUrl) } : null,
+    };
   }));
 }
 
@@ -160,7 +164,7 @@ export async function getFormChecks(uid: string) {
       .where(and(eq(s.programmeWeeks.programmeId, act.programme.id), eq(s.programmeWeeks.weekNo, 1)));
     options.sort((a, b) => a.name.localeCompare(b.name));
   }
-  return { formChecks: rows.map((r) => ({ ...r, step: FC_ORDER[r.status] ?? 0, createdAt: r.createdAt.toISOString() })), exercises: options };
+  return { formChecks: await Promise.all(rows.map(async (r) => ({ ...r, videoUrl: await signMedia(r.videoUrl), step: FC_ORDER[r.status] ?? 0, createdAt: r.createdAt.toISOString() }))), exercises: options };
 }
 
 export async function createFormCheck(uid: string, b: { exerciseId: string; question: string; videoUrl?: string }) {

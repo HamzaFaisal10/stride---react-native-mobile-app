@@ -7,6 +7,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { HttpError } from "./http";
 import { assignProgramme } from "./programme";
+import { signMedia } from "./media";
 
 export async function getMe(uid: string) {
   const [u] = await db.select().from(s.user).where(eq(s.user.id, uid));
@@ -350,7 +351,7 @@ export async function getProgress(uid: string, today: string) {
     bodyWeight: { points: weights.slice(-10).map((w) => ({ date: w.date, weightKg: w.weightKg })), latestKg: latest?.weightKg ?? null, changeKg: latest && weights[0] ? Math.round((latest.weightKg - weights[0].weightKg) * 10) / 10 : null },
     prs,
     calendar: { monthLabel: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][t.getUTCMonth()], firstWeekday: (parseISODate(monthStart).getUTCDay() + 6) % 7, days: calendar, doneCount: calendar.filter((c) => c.status === "done").length },
-    photos,
+    photos: await Promise.all(photos.map(async (p) => ({ ...p, url: await signMedia(p.url) }))),
   };
 }
 

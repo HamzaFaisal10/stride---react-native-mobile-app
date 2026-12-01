@@ -3,7 +3,7 @@ import { Image, Pressable, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { Button, Card, Display, ErrorState, Eyebrow, Field, Loading, Screen, TopBar, Txt } from "@/components/ui";
 import { Icon } from "@/components/Icon";
-import { api, mediaUrl } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { pickMedia, uploadMedia } from "@/lib/upload";
 import { C, F } from "@/lib/theme";
@@ -35,6 +35,7 @@ export default function CheckIn() {
   const [sore, setSore] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [photos, setPhotos] = useState<(string | null)[]>([null, null, null]);
+  const [previews, setPreviews] = useState<(string | null)[]>([null, null, null]);
   const [uploading, setUploading] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -52,6 +53,7 @@ export default function CheckIn() {
       setUploading(i);
       const url = await uploadMedia(p);
       setPhotos((ph) => ph.map((x, j) => (j === i ? url : x)));
+      setPreviews((ph) => ph.map((x, j) => (j === i ? p.uri : x)));
     } catch (e) { setErr(e instanceof Error ? e.message : "Could not upload the photo."); }
     finally { setUploading(null); }
   };
@@ -93,7 +95,7 @@ export default function CheckIn() {
               {["Front", "Side", "Back"].map((l, i) => (
                 <Pressable key={l} accessibilityRole="button" accessibilityLabel={`Add ${l.toLowerCase()} photo`} onPress={() => addPhoto(i)}
                   style={{ flex: 1, height: 110, borderRadius: 16, borderWidth: photos[i] ? 0 : 2, borderStyle: "dashed", borderColor: "#C3C8D0", alignItems: "center", justifyContent: "center", gap: 6, overflow: "hidden" }}>
-                  {photos[i] ? <Image source={{ uri: mediaUrl(photos[i]!) }} style={{ width: "100%", height: "100%" }} /> : <>
+                  {photos[i] && previews[i] ? <Image source={{ uri: previews[i]! }} style={{ width: "100%", height: "100%" }} /> : <>
                     <Icon name="camera" color={C.muted} /><Txt style={{ fontFamily: F.extrabold, fontSize: 13, color: C.muted }}>{uploading === i ? "Uploading…" : l}</Txt>
                   </>}
                 </Pressable>

@@ -29,6 +29,6 @@ export async function pickMedia(kind: "video" | "image"): Promise<Picked | null>
 export async function uploadMedia(p: Picked): Promise<string> {
   const { token, pathname } = await api<{ token: string; pathname: string }>("/api/upload-token", { body: { kind: p.kind, ext: p.ext } });
   const file = await (await fetch(p.uri)).blob();
-  const res = await put(pathname, file, { access: "public", token, contentType: p.mime, multipart: file.size > 8 * 1024 * 1024 });
+  const res = await put(pathname, file, { access: "private", token, contentType: p.mime, multipart: file.size > 8 * 1024 * 1024 });
   return res.url;
 }
